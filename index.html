@@ -1146,7 +1146,7 @@ $$('#hi,#hi2,#hi4').forEach(function(b){b.onclick=goContact});
  function fmt(s){if(!isFinite(s))return'0:00';return(s/60|0)+':'+String(s%60|0).padStart(2,'0')}
  function ui(){var t='Music · '+(on?'on':'off');old.textContent=t;old.classList.toggle('on',on);var s=$('#snd2');if(s){s.textContent=t;s.classList.toggle('on',on)}
   m.classList.toggle('on',on);o.setAttribute('aria-pressed',on);o.setAttribute('aria-label',on?'Pause background music':'Play background music');
-  bt.textContent=on?'Now playing':'Play music';it.textContent=on?'TAP TO PAUSE · HOLD FOR VOLUME':'TAP TO START · HOLD FOR VOLUME'}
+  if(!m.classList.contains('err')){bt.textContent=on?'Now playing':'Play music';it.textContent=on?'TAP TO PAUSE · HOLD FOR VOLUME':'TAP TO START · HOLD FOR VOLUME'}}
  function peek(ms){m.classList.add('hi');clearTimeout(hi);hi=setTimeout(function(){m.classList.remove('hi')},ms||2600)}
  function level(to,ms,done){clearInterval(ft);if(gain){var t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(to,t+ms/1000);if(done)setTimeout(done,ms);return}
   var f=a.volume,t0=performance.now();ft=setInterval(function(){var k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,f+(to-f)*k));if(k>=1){clearInterval(ft);if(done)done()}},40)}
@@ -1169,9 +1169,13 @@ $$('#hi,#hi2,#hi4').forEach(function(b){b.onclick=goContact});
  // progress ring + seek
  a.addEventListener('timeupdate',function(){var d=a.duration,c=a.currentTime;if(d>0){rp.style.strokeDashoffset=(138.2*(1-c/d)).toFixed(1);if(!pdrag)sk.value=Math.round(c/d*1000);tt.textContent=fmt(c)+' / '+fmt(d)}});
  a.addEventListener('waiting',function(){m.classList.add('buf')});a.addEventListener('playing',function(){m.classList.remove('buf')});a.addEventListener('canplay',function(){m.classList.remove('buf')});
- function diag(){var now=Date.now();if(now-lastTry<500)return;if(ni<NAMES.length-1){lastTry=now;ni++;a.src=NAMES[ni];if(want){on=false;start()}return}
-  on=false;ui();m.classList.add('err');bt.textContent='Music unavailable';it.textContent='CHECKING audio.mp3…';var s=$('#snd2');if(s)s.textContent='Music · unavailable';peek(9000);
-  try{fetch(a.src,{method:'HEAD'}).then(function(r){it.textContent=r.ok?'FILE FOUND BUT FORMAT NOT SUPPORTED':'NOT FOUND ('+r.status+') · '+location.host+' HAS NO audio.mp3 / Audio.mp3 IN ITS ROOT'}).catch(function(){it.textContent='CANNOT REACH audio.mp3 · CHECK THE FILE PATH'})}catch(e){}}
+ var failed={};
+ function next(){while(ni<NAMES.length-1){ni++;var u=new URL(NAMES[ni],location.href).href;if(!failed[u]){a.src=u;return true}}return false}
+ function diag(){var k=a.src;if(failed[k])return;failed[k]=1;
+  if(next()){if(want){on=false;start()}return}
+  on=false;m.classList.add('err');m.classList.remove('buf');ui();bt.textContent='Music unavailable';it.textContent='CHECKING FILES…';var s=$('#snd2');if(s)s.textContent='Music · unavailable';peek(12000);
+  Promise.all(['audio.mp3','Audio.mp3'].map(function(n){return fetch(n,{headers:{Range:'bytes=0-1'},cache:'no-store'}).then(function(r){return n+' '+r.status+' '+((r.headers.get('content-type')||'?').split(';')[0])}).catch(function(){return n+' blocked'})})).then(function(r){
+   var ok=r.some(function(x){return/ 20[06] (audio|application\/octet)/.test(x)});it.textContent=r.join(' · ')+' · '+(ok?'FILE EXISTS BUT WON\'T DECODE':'FILE IS NOT ON THIS SITE')})}
  a.addEventListener('error',diag);
  sk.addEventListener('input',function(){pdrag=true;if(a.duration>0)a.currentTime=sk.value/1000*a.duration});['change','pointerup'].forEach(function(e){sk.addEventListener(e,function(){pdrag=false})});
  vr.addEventListener('input',function(){vol=vr.value/100;try{localStorage.setItem(LV,vol)}catch(e){}if(on)level(vol,120)});
