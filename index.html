@@ -1165,10 +1165,13 @@ $$('#hi,#hi2,#hi4').forEach(function(b){b.onclick=goContact});
   busy=true;btn.disabled=true;btn.classList.add('load');sl.textContent='Sending…';
   fetch('https://formsubmit.co/ajax/'+CONTACT_EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
    body:JSON.stringify({name:name,email:mail,topic:topic,message:text,_subject:'Portfolio message from '+name+' ('+topic+')',_template:'table',_captcha:'false'})})
-  .then(function(r){return r.json()})
-  .then(function(d){if(!d||!(d.success===true||d.success==='true'))throw new Error('send failed');
+  .then(function(r){return r.json().catch(function(){return{success:false,message:'Unexpected reply from the mail service (HTTP '+r.status+').'}})})
+  .then(function(d){if(!d||!(d.success===true||d.success==='true')){var x=new Error('server');x.server=true;x.info=(d&&d.message)||'The mail service rejected the message.';console.warn('FormSubmit response:',d);throw x}
    $('#dn').textContent=name;$('#de').textContent=mail;form.reset();$('#cc').textContent='0 / 1000';form.hidden=true;done.hidden=false;busy=false;btn.disabled=false;btn.classList.remove('load');sl.textContent='Send message'})
-  .catch(function(){busy=false;btn.disabled=false;btn.classList.remove('load');sl.textContent='Try again';note.textContent='Could not send. Check your connection and try again.'})});
+  .catch(function(er){busy=false;btn.disabled=false;btn.classList.remove('load');sl.textContent='Try again';
+   var mt='mailto:'+CONTACT_EMAIL+'?subject='+encodeURIComponent('Portfolio message from '+name+' ('+topic+')')+'&body='+encodeURIComponent(text+'\n\n— '+name+' ('+mail+')');
+   note.textContent=er&&er.server?'The mail service could not deliver this right now. ':'Could not reach the mail service (check your connection or turn off an ad blocker for this site). ';
+   var a=document.createElement('a');a.href=mt;a.textContent='Email me directly instead ↗';a.style.textDecoration='underline';note.appendChild(a);console.warn('Contact form error:',er&&er.info||er)})});
  $('#again').onclick=function(){reset();nm.focus()};
  // live preview
  function pvw(){var n=nm.value.trim()||'Your name',e=em.value.trim()||'you@email.com',t=msg.value.trim()||'Your message appears here…';if(t.length>240)t=t.slice(0,240)+'…';
