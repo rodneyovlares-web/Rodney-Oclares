@@ -737,6 +737,7 @@ section,footer,main{overflow-x:clip}
 .mu-btns{display:flex;gap:8px;margin-top:8px}.mu-btns button{flex:1;padding:8px 6px;font-size:12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink)}
 #mus.err .mu-lb b{color:#ff6b6b}
 #aurora{opacity:calc(.8 + var(--beat,0)*.2)}
+#mus.err .mu-lb{max-width:min(300px,calc(100vw - 110px));opacity:1;margin:0 8px 0 12px}#mus.err .mu-lb i{white-space:normal;max-width:240px}
 </style>
 </head>
 <body>
@@ -1149,10 +1150,10 @@ $$('#hi,#hi2,#hi4').forEach(function(b){b.onclick=goContact});
  function peek(ms){m.classList.add('hi');clearTimeout(hi);hi=setTimeout(function(){m.classList.remove('hi')},ms||2600)}
  function level(to,ms,done){clearInterval(ft);if(gain){var t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(to,t+ms/1000);if(done)setTimeout(done,ms);return}
   var f=a.volume,t0=performance.now();ft=setInterval(function(){var k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,f+(to-f)*k));if(k>=1){clearInterval(ft);if(done)done()}},40)}
- function graph(){if(ctx||!/^https?:/.test(location.protocol))return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ function graph(){return;if(ctx||!/^https?:/.test(location.protocol))return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{ctx=new AC();var s=ctx.createMediaElementSource(a);gain=ctx.createGain();gain.gain.value=0;an=ctx.createAnalyser();an.fftSize=64;an.smoothingTimeConstant=.78;s.connect(gain);gain.connect(an);an.connect(ctx.destination);data=new Uint8Array(an.frequencyBinCount);a.volume=1}catch(e){ctx=null;gain=null;an=null}}
  function save(){try{localStorage.setItem(LS,on?'1':'0')}catch(e){}}
- function start(){played=true;graph();if(ctx&&ctx.state==='suspended')ctx.resume();on=true;ui();m.classList.remove('err','nudge');var p=a.play();if(p&&p.catch)p.catch(function(){on=false;ui();m.classList.add('err');bt.textContent='Tap again to play'});
+ function start(){played=true;graph();if(ctx&&ctx.state==='suspended')ctx.resume();on=true;ui();m.classList.remove('err','nudge');var p=a.play();if(p&&p.catch)p.catch(function(err){on=false;ui();m.classList.add('err');if(err&&err.name==='NotAllowedError'){bt.textContent='Tap again to play';it.textContent='YOUR BROWSER BLOCKED AUTOPLAY'}else diag()});
   level(vol,1500);save();peek(2400);buzz(8);loop();
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:'Background Music',artist:'Rodney Oclares · Portfolio'});navigator.mediaSession.setActionHandler('play',start);navigator.mediaSession.setActionHandler('pause',stop)}catch(e){}}}
  function stop(){on=false;ui();level(0,600,function(){if(!on)a.pause()});save();peek(1800);buzz(6)}
@@ -1168,7 +1169,9 @@ $$('#hi,#hi2,#hi4').forEach(function(b){b.onclick=goContact});
  // progress ring + seek
  a.addEventListener('timeupdate',function(){var d=a.duration,c=a.currentTime;if(d>0){rp.style.strokeDashoffset=(138.2*(1-c/d)).toFixed(1);if(!pdrag)sk.value=Math.round(c/d*1000);tt.textContent=fmt(c)+' / '+fmt(d)}});
  a.addEventListener('waiting',function(){m.classList.add('buf')});a.addEventListener('playing',function(){m.classList.remove('buf')});a.addEventListener('canplay',function(){m.classList.remove('buf')});
- a.addEventListener('error',function(){on=false;ui();m.classList.add('err');bt.textContent='Music unavailable';it.textContent='CHECK audio.mp3 IS NEXT TO THE PAGE';var s=$('#snd2');if(s)s.textContent='Music · unavailable';peek(4000)});
+ function diag(){on=false;ui();m.classList.add('err');bt.textContent='Music unavailable';it.textContent='CHECKING audio.mp3…';var s=$('#snd2');if(s)s.textContent='Music · unavailable';peek(9000);
+  try{fetch(a.src,{method:'HEAD'}).then(function(r){it.textContent=r.ok?'FILE FOUND BUT FORMAT NOT SUPPORTED':'audio.mp3 NOT FOUND ('+r.status+') · UPLOAD IT NEXT TO THE PAGE'}).catch(function(){it.textContent='CANNOT REACH audio.mp3 · CHECK THE FILE PATH'})}catch(e){}}
+ a.addEventListener('error',diag);
  sk.addEventListener('input',function(){pdrag=true;if(a.duration>0)a.currentTime=sk.value/1000*a.duration});['change','pointerup'].forEach(function(e){sk.addEventListener(e,function(){pdrag=false})});
  vr.addEventListener('input',function(){vol=vr.value/100;try{localStorage.setItem(LV,vol)}catch(e){}if(on)level(vol,120)});
  $('#mu-r').onclick=function(){a.currentTime=0;if(!on)start();buzz(8)};$('#mu-x').onclick=function(){panel(false)};
