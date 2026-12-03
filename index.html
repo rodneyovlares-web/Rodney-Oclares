@@ -117,7 +117,6 @@ h2{font-weight:400;font-size:clamp(34px,5.4vw,58px);line-height:1.05;margin:0 0 
 
 /* stack */
 .rail{overflow:hidden;border-block:1px solid var(--line);padding:18px 0;margin:0 -24px 60px;mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.rail div{display:flex;gap:44px;width:max-content;animation:slide 28s linear infinite;font-family:var(--mono);font-size:15px;color:var(--dim)}
 @keyframes slide{to{transform:translateX(-50%)}}
 .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .tech{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;display:block;width:100%}
@@ -184,7 +183,7 @@ dialog .jump:hover{color:var(--acc)}
 .dots a{width:9px;height:9px;border-radius:50%;border:1px solid var(--dim);transition:.2s;position:relative}
 .dots a.on{background:var(--ink);border-color:var(--ink);transform:scale(1.35)}
 .dots a:hover::after{content:attr(data-t);position:absolute;right:20px;top:-4px;white-space:nowrap;font-family:var(--mono);font-size:10px;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:2px 8px;border-radius:99px}
-.rail:hover div{animation-play-state:paused}
+
 .card{cursor:pointer}
 .card .open{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--acc)}
 dialog.cs{padding:0;overflow:auto;width:min(820px,94vw);max-height:92vh;border-radius:22px;scrollbar-width:thin}
@@ -286,8 +285,26 @@ dialog.cs .x{position:absolute;top:12px;right:12px;z-index:3;border:1px solid rg
 .tech ul{margin:8px 0 14px;padding-left:18px;color:var(--dim);font-size:14px}.tech li::marker{color:var(--acc)}
 .tech.open{border-color:var(--acc)}
 .tech .code{min-height:70px;font-size:12px}
-.rail span{cursor:pointer;transition:color .2s}.rail span:hover{color:var(--ink)}
 .rail{pointer-events:auto}
+/* ===== Tech rail v2: magnetic, draggable, scroll-reactive ===== */
+.rail{padding:24px 0!important;margin-bottom:14px!important;display:flex;flex-direction:column;gap:16px;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.rail.drag{cursor:grabbing}
+.rrow{display:flex;width:max-content;will-change:transform}
+.rrow.r2{opacity:.78}
+.rset{display:flex;gap:14px;padding-right:14px}
+.rc{--tc:#8fb4ff;position:relative;display:inline-flex;align-items:center;gap:10px;padding:9px 18px 9px 9px;border-radius:99px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 65%,transparent);font:500 14px/1 var(--mono);color:var(--dim);white-space:nowrap;cursor:pointer;transition:border-color .25s,background .25s,color .25s,box-shadow .35s,opacity .35s,filter .35s;will-change:transform}
+.rc .gl{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--tc) 18%,transparent);color:var(--tc);font:700 10px/1 var(--mono);letter-spacing:-.04em;transition:background .25s,color .25s,box-shadow .3s}
+.rc.near{color:var(--ink);border-color:color-mix(in srgb,var(--tc) 60%,var(--line));background:color-mix(in srgb,var(--tc) 11%,var(--panel));box-shadow:0 0 26px -4px color-mix(in srgb,var(--tc) 65%,transparent);z-index:2}
+.rc.hov .gl{background:var(--tc);color:#0a0a0a;box-shadow:0 0 14px var(--tc)}
+.rc.dim{opacity:.2;filter:grayscale(1)}
+.rc.pop::after{content:"";position:absolute;inset:-2px;border-radius:99px;border:2px solid var(--tc);animation:rcring .65s ease-out forwards;pointer-events:none}
+@keyframes rcring{to{transform:scale(1.35,1.9);opacity:0}}
+.rhint{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 46px;font-size:10px;letter-spacing:.16em}
+.rhint b{color:var(--ink);font-weight:500;display:inline-block;min-width:5.5ch}
+.rtip{position:fixed;left:0;top:0;z-index:40;pointer-events:none;width:max-content;max-width:260px;padding:12px 14px 12px 16px;border-radius:14px;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-left:3px solid var(--tc,#8fb4ff);box-shadow:0 16px 40px rgba(0,0,0,.4);opacity:0;transition:opacity .18s;font-size:12.5px;line-height:1.45;color:var(--dim)}
+.rtip.on{opacity:1}.rtip b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}.rtip small{display:block;margin-top:7px;font:500 9.5px var(--mono);letter-spacing:.14em;color:var(--tc,#8fb4ff)}
+@media(pointer:coarse){.rhint span:first-child{display:none}.rhint{justify-content:flex-end}}
+
 .tech.hl{animation:hl 1.4s}
 @keyframes hl{0%,60%{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 60%,transparent)}100%{box-shadow:none}}
 
@@ -938,7 +955,8 @@ section,footer,main{overflow-x:clip}
 </section>
 
 <section id="stack">
-  <div class="rail" aria-hidden="true"><div><span data-tool="HTML5">HTML5</span><span data-tool="CSS3 &amp; Styling">CSS3</span><span data-tool="UI/UX Design">UI/UX</span><span data-tool="JavaScript">JavaScript</span><span data-tool="Java">Java</span><span data-tool="CSS3 &amp; Styling">Flexbox</span><span data-tool="CSS3 &amp; Styling">Grid</span><span data-tool="CSS3 &amp; Styling">Responsive</span><span data-tool="UI/UX Design">Wireframes</span><span data-tool="CSS3 &amp; Styling">Animations</span><span data-tool="HTML5">HTML5</span><span data-tool="CSS3 &amp; Styling">CSS3</span><span data-tool="UI/UX Design">UI/UX</span><span data-tool="JavaScript">JavaScript</span><span data-tool="Java">Java</span><span data-tool="CSS3 &amp; Styling">Flexbox</span><span data-tool="CSS3 &amp; Styling">Grid</span><span data-tool="CSS3 &amp; Styling">Responsive</span><span data-tool="UI/UX Design">Wireframes</span><span data-tool="CSS3 &amp; Styling">Animations</span></div></div>
+  <div class="rail" id="rail" aria-hidden="true"></div>
+  <div class="rhint mono" aria-hidden="true"><span>↔ DRAG TO SCRUB · HOVER TO MAGNIFY · SCROLL TO ACCELERATE</span><span>FLOW <b id="rflow">→ 1.0×</b></span></div>
   <div class="head"><div><span class="mono eyebrow">02 / TECH STACK &amp; ECOSYSTEM</span><h2>Tools &amp; <em>technologies</em> I build with</h2></div>
     <p>Filter, search, or click a tool to see what I do with it. The scrolling strip is clickable too.</p></div>
   <div class="tools-bar">
@@ -1387,8 +1405,66 @@ $$('.card,.tech,.stat').forEach(function(c){c.classList.add('spot');c.addEventLi
  p.addEventListener('pointerleave',function(){p.style.transform=''})})();
 // magnetic buttons
 (function(){if(reduce||!matchMedia('(hover:hover)').matches)return;$$('.pill,#hi').forEach(function(b){b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.18)+'px,'+((e.clientY-r.top-r.height/2)*.28)+'px)'});b.addEventListener('pointerleave',function(){b.style.transform=''})})})();
-// second marquee row (reverse)
-(function(){var r=$('.rail'),c=r.firstElementChild.cloneNode(true);c.style.animationDirection='reverse';c.style.marginTop='14px';c.style.opacity='.6';r.appendChild(c)})();
+// tech rail v2: dock-style magnify, drag + inertia, scroll-reactive speed, tooltip, filter sync
+(function(){var rail=$('#rail');if(!rail)return;
+ var T=[['HTML5','HTML5','</>','#ff7a45','Semantic, accessible markup that every page is built on.'],
+  ['CSS3','CSS3 & Styling','{ }','#4aa3ff','Custom properties, layered gradients and smooth transitions.'],
+  ['UI/UX','UI/UX Design','◐','#ff6bb5','From wireframes and flows to polished, usable interfaces.'],
+  ['JavaScript','JavaScript','JS','#f0c419','Interactions, state and the small details that make a page feel alive.'],
+  ['Java','Java','Jv','#ff5a4d','Object-oriented desktop systems, like the JJQ clinic MIS.'],
+  ['Flexbox','CSS3 & Styling','⇄','#2ed3b7','One-dimensional layouts that bend without breaking.'],
+  ['Grid','CSS3 & Styling','▦','#9be15d','Two-dimensional layouts for bento cards and galleries.'],
+  ['Responsive','CSS3 & Styling','⤢','#a78bfa','Mobile-first layouts that hold up on any screen.'],
+  ['Wireframes','UI/UX Design','⌗','#ff8fa3','Low-fidelity sketches to settle structure before pixels.'],
+  ['Animations','CSS3 & Styling','✦','#e879f9','Purposeful motion: easing, reveals and micro-interactions.']];
+ function mkSet(list){var st=document.createElement('div');st.className='rset';list.forEach(function(t){var c=document.createElement('span');c.className='rc';c.dataset.tool=t[1];c.dataset.k=t[0];c.style.setProperty('--tc',t[3]);c.innerHTML='<span class="gl">'+t[2].replace(/</g,'&lt;')+'</span>'+t[0];st.appendChild(c)});return st}
+ var rows=[0,1].map(function(i){var r=document.createElement('div');r.className='rrow r'+(i+1);var list=i?T.slice().reverse():T;for(var k=0;k<4;k++)r.appendChild(mkSet(list));rail.appendChild(r);return r});
+ var chips=Array.prototype.slice.call(rail.querySelectorAll('.rc')),info={};T.forEach(function(t){info[t[0]]=t});
+ var x=[0,0],setW=600,w=0,sv=0,slow=1,hover=false,px=0,py=0,dragging=null,suppress=false,vis=true,last=performance.now(),lastY=scrollY,hv=null,flowT=0,v1=0;
+ var tip=document.createElement('div');tip.className='rtip';tip.setAttribute('aria-hidden','true');document.body.appendChild(tip);
+ function measure(){var s=rows[0].firstElementChild;if(s)setW=s.getBoundingClientRect().width||600;x[0]=-((-x[0])%setW||0);x[1]=-((-x[1])%setW||0)}
+ measure();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);addEventListener('resize',measure);
+ function wrap(v){v=v%setW;return v>0?v-setW:v}
+ function put(){var sk=Math.max(-10,Math.min(10,-sv*.0035));rows.forEach(function(r,i){r.style.transform='translate3d('+x[i].toFixed(2)+'px,0,0) skewX('+sk.toFixed(2)+'deg)'})}
+ // tooltip + hovered chip
+ function showTip(c,e){if(!c){tip.classList.remove('on');return}var t=info[c.dataset.k];tip.style.setProperty('--tc',t[3]);tip.innerHTML='<b>'+t[0]+'</b>'+t[4]+'<small>CLICK TO OPEN ↗</small>';tip.classList.add('on');
+  var tw=tip.offsetWidth,th=tip.offsetHeight,rr=rail.getBoundingClientRect(),X=Math.max(10,Math.min(innerWidth-tw-10,e.clientX-tw/2)),Y=rr.top-th-12;if(Y<8)Y=rr.bottom+12;tip.style.transform='translate('+X+'px,'+Y+'px)'}
+ rail.addEventListener('pointerenter',function(e){if(e.pointerType!=='touch')hover=true});
+ rail.addEventListener('pointerleave',function(){hover=false;showTip(null);if(hv){hv.classList.remove('hov');hv=null}});
+ rail.addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;if(e.pointerType==='touch')return;
+  var c=e.target.closest&&e.target.closest('.rc');if(c!==hv){if(hv)hv.classList.remove('hov');hv=c;if(c)c.classList.add('hov')}if(!dragging)showTip(c,e)});
+ // drag to scrub with inertia
+ rail.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button!==0)return;dragging={lx:e.clientX,lt:performance.now(),moved:0,id:e.pointerId,cap:false}});
+ addEventListener('pointermove',function(e){if(!dragging||e.pointerId!==dragging.id)return;var dx=e.clientX-dragging.lx,now=performance.now(),dt=Math.max(1,now-dragging.lt);dragging.moved+=Math.abs(dx);
+  if(!dragging.cap&&dragging.moved>6){dragging.cap=true;try{rail.setPointerCapture(dragging.id)}catch(_){}rail.classList.add('drag');showTip(null)}
+  if(dragging.cap){x[0]=wrap(x[0]+dx);x[1]=wrap(x[1]+dx);w=w*.6+(dx/dt*1000)*.4;put()}dragging.lx=e.clientX;dragging.lt=now});
+ function endDrag(e){if(!dragging||(e&&e.pointerId!==dragging.id))return;suppress=dragging.cap;dragging=null;rail.classList.remove('drag');setTimeout(function(){suppress=false},0)}
+ addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+ // a drag must never count as a click; a real click gets a ring pulse
+ rail.addEventListener('click',function(e){if(suppress){e.stopPropagation();e.preventDefault();return}var c=e.target.closest('.rc');if(c){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');setTimeout(function(){c.classList.remove('pop')},700)}},true);
+ // filter sync: chips fade when their tool card is filtered out
+ var cards=$$('.tech');function sync(){chips.forEach(function(c){var cd=cards.filter(function(k){return k.dataset.n.replace('&amp;','&')===c.dataset.tool})[0];c.classList.toggle('dim',!!cd&&(cd.classList.contains('hide')||cd.classList.contains('out')))})}
+ function later(){setTimeout(sync,40);setTimeout(sync,320)}
+ $$('[data-s].tab').forEach(function(b){b.addEventListener('click',later)});var tq=$('#tq');if(tq)tq.addEventListener('input',later);
+ // main loop
+ var io='IntersectionObserver' in window?new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis)start()}):null;if(io)io.observe(rail);
+ var flow=$('#rflow');
+ var run=false;function start(){if(run)return;run=true;last=performance.now();requestAnimationFrame(loop)}
+ function loop(now){if(!vis){run=false;return}var dt=Math.min(.05,(now-last)/1000);last=now;
+  var y=scrollY,raw=dt?(y-lastY)/dt:0;lastY=y;sv+=(Math.max(-3500,Math.min(3500,raw))-sv)*Math.min(1,dt*7);if(Math.abs(sv)<1)sv=0;
+  var tgt=(hover||dragging)?.12:1;slow+=(tgt-slow)*Math.min(1,dt*6);
+  if(!dragging){w*=Math.pow(.025,dt);if(Math.abs(w)<2)w=0}
+  var base=reduce?0:1,b1=46*base*slow+sv*.13*base,b2=34*base*slow+sv*.09*base;v1=-b1+w;
+  if(!dragging){x[0]=wrap(x[0]-b1*dt+w*dt);x[1]=wrap(x[1]+b2*dt+w*dt)}
+  put();
+  // dock-style magnify around the cursor
+  if(hover&&!reduce&&!dragging){var rs=chips.map(function(c){return c.getBoundingClientRect()});chips.forEach(function(c,i){var r=rs[i],dx=px-(r.left+r.width/2),dy=(py-(r.top+r.height/2))*.7,d=Math.sqrt(dx*dx+dy*dy),f=Math.max(0,1-d/170);f*=f;
+    if(f>.01){c.style.transform='scale('+(1+.34*f).toFixed(3)+')';c._m=1;c.classList.toggle('near',f>.28)}else if(c._m){c.style.transform='';c._m=0;c.classList.remove('near')}})}
+  else if(chips.some(function(c){return c._m})){chips.forEach(function(c){if(c._m){c.style.transform='';c._m=0;c.classList.remove('near')}})}
+  flowT+=dt;if(flowT>.12&&flow){flowT=0;var m=Math.abs(v1)/46;flow.textContent=(v1<-1?'→ ':v1>1?'← ':'· ')+m.toFixed(1)+'×'}
+  requestAnimationFrame(loop)}
+ start();put();
+})();
 // scroll reveal + stat counters
 (function(){if(reduce||!('IntersectionObserver' in window))return;
  var els=$$('.head,.tabs,.card,.tech,.row,.stat,.about>div:first-child,footer>*,.cl,.cform');els.forEach(function(e,i){e.classList.add('rv');e.style.transitionDelay=(i%4)*70+'ms'});
