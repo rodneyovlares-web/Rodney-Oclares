@@ -287,9 +287,9 @@ dialog.cs .x{position:absolute;top:12px;right:12px;z-index:3;border:1px solid rg
 .tech .code{min-height:70px;font-size:12px}
 .rail{pointer-events:auto}
 /* ===== Tech rail v2: magnetic, draggable, scroll-reactive ===== */
-.rail{padding:24px 0!important;margin-bottom:14px!important;display:flex;flex-direction:column;gap:16px;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.rail{position:relative;padding:24px 0!important;margin-bottom:14px!important;display:flex;flex-direction:column;gap:16px;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .rail.drag{cursor:grabbing}
-.rrow{display:flex;width:max-content;will-change:transform}
+.rrow{position:relative;display:flex;width:max-content;will-change:transform}
 .rrow.r2{opacity:.78}
 .rset{display:flex;gap:14px;padding-right:14px}
 .rc{--tc:#8fb4ff;position:relative;display:inline-flex;align-items:center;gap:10px;padding:9px 18px 9px 9px;border-radius:99px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 65%,transparent);font:500 14px/1 var(--mono);color:var(--dim);white-space:nowrap;cursor:pointer;transition:border-color .25s,background .25s,color .25s,box-shadow .35s,opacity .35s,filter .35s;will-change:transform}
@@ -303,6 +303,10 @@ dialog.cs .x{position:absolute;top:12px;right:12px;z-index:3;border:1px solid rg
 .rhint b{color:var(--ink);font-weight:500;display:inline-block;min-width:5.5ch}
 .rtip{position:fixed;left:0;top:0;z-index:40;pointer-events:none;width:max-content;max-width:260px;padding:12px 14px 12px 16px;border-radius:14px;background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-left:3px solid var(--tc,#8fb4ff);box-shadow:0 16px 40px rgba(0,0,0,.4);opacity:0;transition:opacity .18s;font-size:12.5px;line-height:1.45;color:var(--dim)}
 .rtip.on{opacity:1}.rtip b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}.rtip small{display:block;margin-top:7px;font:500 9.5px var(--mono);letter-spacing:.14em;color:var(--tc,#8fb4ff)}
+.rail.in .rc{animation:rcin .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--n,0)*55ms)}
+@keyframes rcin{from{opacity:0;filter:blur(10px)}}
+.rail:not(.in) .rc{opacity:0}
+.rc.tilt{z-index:3}
 @media(pointer:coarse){.rhint span:first-child{display:none}.rhint{justify-content:flex-end}}
 
 .tech.hl{animation:hl 1.4s}
@@ -956,7 +960,7 @@ section,footer,main{overflow-x:clip}
 
 <section id="stack">
   <div class="rail" id="rail" aria-hidden="true"></div>
-  <div class="rhint mono" aria-hidden="true"><span>↔ DRAG TO SCRUB · HOVER TO MAGNIFY · SCROLL TO ACCELERATE</span><span>FLOW <b id="rflow">→ 1.0×</b></span></div>
+  <div class="rhint mono" aria-hidden="true"><span>↔ DRAG OR SWIPE TO SCRUB · HOVER TO MAGNIFY · SCROLL TO ACCELERATE</span><span>FLOW <b id="rflow">→ 1.0×</b></span></div>
   <div class="head"><div><span class="mono eyebrow">02 / TECH STACK &amp; ECOSYSTEM</span><h2>Tools &amp; <em>technologies</em> I build with</h2></div>
     <p>Filter, search, or click a tool to see what I do with it. The scrolling strip is clickable too.</p></div>
   <div class="tools-bar">
@@ -1405,7 +1409,7 @@ $$('.card,.tech,.stat').forEach(function(c){c.classList.add('spot');c.addEventLi
  p.addEventListener('pointerleave',function(){p.style.transform=''})})();
 // magnetic buttons
 (function(){if(reduce||!matchMedia('(hover:hover)').matches)return;$$('.pill,#hi').forEach(function(b){b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+((e.clientX-r.left-r.width/2)*.18)+'px,'+((e.clientY-r.top-r.height/2)*.28)+'px)'});b.addEventListener('pointerleave',function(){b.style.transform=''})})})();
-// tech rail v2: dock-style magnify, drag + inertia, scroll-reactive speed, tooltip, filter sync
+// tech rail v3: spring-smoothed dock lens, 3D tilt, drag/wheel inertia, eased tooltip, scroll-reactive speed
 (function(){var rail=$('#rail');if(!rail)return;
  var T=[['HTML5','HTML5','</>','#ff7a45','Semantic, accessible markup that every page is built on.'],
   ['CSS3','CSS3 & Styling','{ }','#4aa3ff','Custom properties, layered gradients and smooth transitions.'],
@@ -1417,53 +1421,71 @@ $$('.card,.tech,.stat').forEach(function(c){c.classList.add('spot');c.addEventLi
   ['Responsive','CSS3 & Styling','⤢','#a78bfa','Mobile-first layouts that hold up on any screen.'],
   ['Wireframes','UI/UX Design','⌗','#ff8fa3','Low-fidelity sketches to settle structure before pixels.'],
   ['Animations','CSS3 & Styling','✦','#e879f9','Purposeful motion: easing, reveals and micro-interactions.']];
- function mkSet(list){var st=document.createElement('div');st.className='rset';list.forEach(function(t){var c=document.createElement('span');c.className='rc';c.dataset.tool=t[1];c.dataset.k=t[0];c.style.setProperty('--tc',t[3]);c.innerHTML='<span class="gl">'+t[2].replace(/</g,'&lt;')+'</span>'+t[0];st.appendChild(c)});return st}
+ function mkSet(list){var st=document.createElement('div');st.className='rset';list.forEach(function(t,n){var c=document.createElement('span');c.className='rc';c.dataset.tool=t[1];c.dataset.k=t[0];c.style.setProperty('--tc',t[3]);c.style.setProperty('--n',n);c.innerHTML='<span class="gl">'+t[2].replace(/</g,'&lt;')+'</span>'+t[0];st.appendChild(c)});return st}
  var rows=[0,1].map(function(i){var r=document.createElement('div');r.className='rrow r'+(i+1);var list=i?T.slice().reverse():T;for(var k=0;k<4;k++)r.appendChild(mkSet(list));rail.appendChild(r);return r});
- var chips=Array.prototype.slice.call(rail.querySelectorAll('.rc')),info={};T.forEach(function(t){info[t[0]]=t});
- var x=[0,0],setW=600,w=0,sv=0,slow=1,hover=false,px=0,py=0,dragging=null,suppress=false,vis=true,last=performance.now(),lastY=scrollY,hv=null,flowT=0,v1=0;
+ var els=Array.prototype.slice.call(rail.querySelectorAll('.rc')),info={};T.forEach(function(t){info[t[0]]=t});
+ // per-chip state: cached geometry (no layout reads in the loop) + spring-eased scale / push / tilt
+ var G=els.map(function(el){return{el:el,row:el.parentNode.parentNode===rows[1]?1:0,cx:0,cy:0,w:100,h:44,s:1,sx:0,rx:0,ry:0,tr:'',act:false}});
+ var x=[0,0],setW=600,w=0,sv=0,slow=1,br=1,hover=false,px=0,py=0,dragging=null,suppress=false,vis=true,last=performance.now(),hv=-1,flowT=0,v1=0,sk=0,run=false,tx=0,ty=0,ttx=0,tty=0,tipOn=false,tipKey='',anyAct=false;
  var tip=document.createElement('div');tip.className='rtip';tip.setAttribute('aria-hidden','true');document.body.appendChild(tip);
- function measure(){var s=rows[0].firstElementChild;if(s)setW=s.getBoundingClientRect().width||600;x[0]=-((-x[0])%setW||0);x[1]=-((-x[1])%setW||0)}
- measure();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);addEventListener('resize',measure);
  function wrap(v){v=v%setW;return v>0?v-setW:v}
- function put(){var sk=Math.max(-10,Math.min(10,-sv*.0035));rows.forEach(function(r,i){r.style.transform='translate3d('+x[i].toFixed(2)+'px,0,0) skewX('+sk.toFixed(2)+'deg)'})}
- // tooltip + hovered chip
- function showTip(c,e){if(!c){tip.classList.remove('on');return}var t=info[c.dataset.k];tip.style.setProperty('--tc',t[3]);tip.innerHTML='<b>'+t[0]+'</b>'+t[4]+'<small>CLICK TO OPEN ↗</small>';tip.classList.add('on');
-  var tw=tip.offsetWidth,th=tip.offsetHeight,rr=rail.getBoundingClientRect(),X=Math.max(10,Math.min(innerWidth-tw-10,e.clientX-tw/2)),Y=rr.top-th-12;if(Y<8)Y=rr.bottom+12;tip.style.transform='translate('+X+'px,'+Y+'px)'}
+ function measure(){var st=rows[0].firstElementChild;setW=st?st.getBoundingClientRect().width||600:600;x[0]=wrap(x[0]);x[1]=wrap(x[1]);
+  G.forEach(function(g){var c=g.el;g.cx=c.offsetLeft+c.offsetWidth/2;g.cy=rows[g.row].offsetTop+c.offsetTop+c.offsetHeight/2;g.w=c.offsetWidth;g.h=c.offsetHeight})}
+ measure();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);addEventListener('resize',measure);
+ function put(){rows.forEach(function(r,i){r.style.transform='translate3d('+x[i].toFixed(2)+'px,0,0) skewX('+sk.toFixed(2)+'deg)'})}
+ // tooltip: content on chip change, position eased in the loop
+ function setTip(i,e){if(i<0){tipOn=false;tipKey='';tip.classList.remove('on');return}var g=G[i],t=info[g.el.dataset.k];
+  if(tipKey!==t[0]){tipKey=t[0];tip.style.setProperty('--tc',t[3]);tip.innerHTML='<b>'+t[0]+'</b>'+t[4]+'<small>CLICK TO OPEN ↗</small>'}
+  var tw=tip.offsetWidth,th=tip.offsetHeight,rr=rail.getBoundingClientRect();ttx=Math.max(10,Math.min(innerWidth-tw-10,e.clientX-tw/2));tty=rr.top-th-12;if(tty<8)tty=rr.bottom+12;
+  if(!tipOn){tx=ttx;ty=tty;tip.style.transform='translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0)';tipOn=true;tip.classList.add('on')}}
  rail.addEventListener('pointerenter',function(e){if(e.pointerType!=='touch')hover=true});
- rail.addEventListener('pointerleave',function(){hover=false;showTip(null);if(hv){hv.classList.remove('hov');hv=null}});
- rail.addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;if(e.pointerType==='touch')return;
-  var c=e.target.closest&&e.target.closest('.rc');if(c!==hv){if(hv)hv.classList.remove('hov');hv=c;if(c)c.classList.add('hov')}if(!dragging)showTip(c,e)});
+ rail.addEventListener('pointerleave',function(){hover=false;hv=-1;setTip(-1)});
+ rail.addEventListener('pointermove',function(e){px=e.clientX;py=e.clientY;if(e.pointerType==='touch'||dragging&&dragging.cap)return;
+  var c=e.target.closest&&e.target.closest('.rc'),i=c?els.indexOf(c):-1;hv=i;setTip(i,e)});
  // drag to scrub with inertia
  rail.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button!==0)return;dragging={lx:e.clientX,lt:performance.now(),moved:0,id:e.pointerId,cap:false}});
  addEventListener('pointermove',function(e){if(!dragging||e.pointerId!==dragging.id)return;var dx=e.clientX-dragging.lx,now=performance.now(),dt=Math.max(1,now-dragging.lt);dragging.moved+=Math.abs(dx);
-  if(!dragging.cap&&dragging.moved>6){dragging.cap=true;try{rail.setPointerCapture(dragging.id)}catch(_){}rail.classList.add('drag');showTip(null)}
-  if(dragging.cap){x[0]=wrap(x[0]+dx);x[1]=wrap(x[1]+dx);w=w*.6+(dx/dt*1000)*.4;put()}dragging.lx=e.clientX;dragging.lt=now});
+  if(!dragging.cap&&dragging.moved>6){dragging.cap=true;try{rail.setPointerCapture(dragging.id)}catch(_){}rail.classList.add('drag');hv=-1;setTip(-1)}
+  if(dragging.cap){x[0]=wrap(x[0]+dx);x[1]=wrap(x[1]+dx);w=Math.max(-5000,Math.min(5000,w*.55+(dx/dt*1000)*.45));put()}dragging.lx=e.clientX;dragging.lt=now});
  function endDrag(e){if(!dragging||(e&&e.pointerId!==dragging.id))return;suppress=dragging.cap;dragging=null;rail.classList.remove('drag');setTimeout(function(){suppress=false},0)}
  addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
- // a drag must never count as a click; a real click gets a ring pulse
+ // trackpad / shift+wheel scrubs sideways without hijacking normal vertical scrolling
+ rail.addEventListener('wheel',function(e){var ax=Math.abs(e.deltaX),ay=Math.abs(e.deltaY),d=ax>ay?e.deltaX:(e.shiftKey?e.deltaY:0);if(Math.abs(d)<2)return;e.preventDefault();w=Math.max(-5000,Math.min(5000,w-d*9))},{passive:false});
+ // a drag never counts as a click; a real click gets a ring pulse
  rail.addEventListener('click',function(e){if(suppress){e.stopPropagation();e.preventDefault();return}var c=e.target.closest('.rc');if(c){c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');setTimeout(function(){c.classList.remove('pop')},700)}},true);
  // filter sync: chips fade when their tool card is filtered out
- var cards=$$('.tech');function sync(){chips.forEach(function(c){var cd=cards.filter(function(k){return k.dataset.n.replace('&amp;','&')===c.dataset.tool})[0];c.classList.toggle('dim',!!cd&&(cd.classList.contains('hide')||cd.classList.contains('out')))})}
+ var cards=$$('.tech');function sync(){els.forEach(function(c){var cd=cards.filter(function(k){return k.dataset.n.replace('&amp;','&')===c.dataset.tool})[0];c.classList.toggle('dim',!!cd&&(cd.classList.contains('hide')||cd.classList.contains('out')))})}
  function later(){setTimeout(sync,40);setTimeout(sync,320)}
  $$('[data-s].tab').forEach(function(b){b.addEventListener('click',later)});var tq=$('#tq');if(tq)tq.addEventListener('input',later);
- // main loop
- var io='IntersectionObserver' in window?new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis)start()}):null;if(io)io.observe(rail);
+ // visibility: run only on screen; chips stagger in the first time
+ var seen=false,io='IntersectionObserver' in window?new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis){if(!seen){seen=true;rail.classList.add('in')}start()}}):null;if(io)io.observe(rail);else{rail.classList.add('in')}
  var flow=$('#rflow');
- var run=false;function start(){if(run)return;run=true;last=performance.now();requestAnimationFrame(loop)}
- function loop(now){if(!vis){run=false;return}var dt=Math.min(.05,(now-last)/1000);last=now;
-  var y=scrollY,raw=dt?(y-lastY)/dt:0;lastY=y;sv+=(Math.max(-3500,Math.min(3500,raw))-sv)*Math.min(1,dt*7);if(Math.abs(sv)<1)sv=0;
-  var tgt=(hover||dragging)?.12:1;slow+=(tgt-slow)*Math.min(1,dt*6);
-  if(!dragging){w*=Math.pow(.025,dt);if(Math.abs(w)<2)w=0}
-  var base=reduce?0:1,b1=46*base*slow+sv*.13*base,b2=34*base*slow+sv*.09*base;v1=-b1+w;
-  if(!dragging){x[0]=wrap(x[0]-b1*dt+w*dt);x[1]=wrap(x[1]+b2*dt+w*dt)}
+ function start(){if(run)return;run=true;last=performance.now();requestAnimationFrame(loop)}
+ function loop(now){if(!vis){run=false;return}var dt=Math.min(.05,(now-last)/1000);last=now;var ek=1-Math.exp(-dt*6);
+  // scroll velocity -> speed + skew (all smoothed)
+  var y=scrollY,raw=dt?(y-lastY)/dt:0;lastY=y;sv+=(Math.max(-3500,Math.min(3500,raw))-sv)*(1-Math.exp(-dt*7));if(Math.abs(sv)<1)sv=0;
+  slow+=(((hover||dragging)?.1:1)-slow)*ek;br=1+.1*Math.sin(now/1700);
+  if(!dragging){w*=Math.exp(-dt*3.6);if(Math.abs(w)<2)w=0}
+  var m=reduce?0:1,b1=46*m*slow*br+sv*.13*m,b2=34*m*slow*br+sv*.09*m;v1=-b1+w;
+  if(!dragging){x[0]=wrap(x[0]-(b1-w)*dt);x[1]=wrap(x[1]+(b2+w)*dt)}
+  sk+=(Math.max(-10,Math.min(10,-(sv*.0035)+w*-.0009))-sk)*(1-Math.exp(-dt*9));
   put();
-  // dock-style magnify around the cursor
-  if(hover&&!reduce&&!dragging){var rs=chips.map(function(c){return c.getBoundingClientRect()});chips.forEach(function(c,i){var r=rs[i],dx=px-(r.left+r.width/2),dy=(py-(r.top+r.height/2))*.7,d=Math.sqrt(dx*dx+dy*dy),f=Math.max(0,1-d/170);f*=f;
-    if(f>.01){c.style.transform='scale('+(1+.34*f).toFixed(3)+')';c._m=1;c.classList.toggle('near',f>.28)}else if(c._m){c.style.transform='';c._m=0;c.classList.remove('near')}})}
-  else if(chips.some(function(c){return c._m})){chips.forEach(function(c){if(c._m){c.style.transform='';c._m=0;c.classList.remove('near')}})}
-  flowT+=dt;if(flowT>.12&&flow){flowT=0;var m=Math.abs(v1)/46;flow.textContent=(v1<-1?'→ ':v1>1?'← ':'· ')+m.toFixed(1)+'×'}
+  // dock lens: every chip eases toward its target scale / push / tilt (no layout reads per chip)
+  if((hover&&!reduce&&!dragging)||anyAct){var rr=rail.getBoundingClientRect(),k=1-Math.exp(-dt*15),act=false;
+   for(var i=0;i<G.length;i++){var g=G[i],tS=1,tX=0,tRx=0,tRy=0;
+    if(hover&&!reduce&&!dragging){var X=rr.left+x[g.row]+g.cx,Y=rr.top+g.cy,dx=X-px,dy=Y-py,adx=Math.abs(dx),ady=Math.abs(dy),d=Math.sqrt(dx*dx+dy*dy*.8),f=Math.max(0,1-d/190);f*=f;
+     tS=1+.36*f;var wy=Math.exp(-(ady/90)*(ady/90));tX=(dx<0?-1:1)*22*(1-Math.exp(-adx/120))*wy;
+     if(i===hv){tRy=Math.max(-1,Math.min(1,(px-X)/(g.w/2)))*13;tRx=-Math.max(-1,Math.min(1,(py-Y)/(g.h/2)))*11}}
+    g.s+=(tS-g.s)*k;g.sx+=(tX-g.sx)*k;g.rx+=(tRx-g.rx)*k;g.ry+=(tRy-g.ry)*k;
+    var live=Math.abs(g.s-1)>.002||Math.abs(g.sx)>.05||Math.abs(g.rx)>.1||Math.abs(g.ry)>.1;
+    if(live){act=true;var tr='translate3d('+g.sx.toFixed(2)+'px,0,0) '+(Math.abs(g.rx)+Math.abs(g.ry)>.1?'perspective(450px) rotateX('+g.rx.toFixed(2)+'deg) rotateY('+g.ry.toFixed(2)+'deg) ':'')+'scale('+g.s.toFixed(3)+')';if(tr!==g.tr){g.el.style.transform=tr;g.tr=tr}
+     g.el.classList.toggle('near',g.s>1.1);g.el.classList.toggle('hov',i===hv);g.act=true}
+    else if(g.act){g.el.style.transform='';g.tr='';g.el.classList.remove('near','hov');g.act=false}}
+   anyAct=act}
+  if(tipOn){var tk=1-Math.exp(-dt*20);tx+=(ttx-tx)*tk;ty+=(tty-ty)*tk;tip.style.transform='translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0)'}
+  flowT+=dt;if(flowT>.12&&flow){flowT=0;var mm=Math.abs(v1)/46;flow.textContent=(v1<-1?'→ ':v1>1?'← ':'· ')+mm.toFixed(1)+'×'}
   requestAnimationFrame(loop)}
- start();put();
+ var lastY=scrollY;start();put();
 })();
 // scroll reveal + stat counters
 (function(){if(reduce||!('IntersectionObserver' in window))return;
