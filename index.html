@@ -6,7 +6,7 @@
 <title>Rodney Oclares | Personal Profile</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
 <style>
-:root{--bg:#07080a;--panel:#0f1114;--ink:#ececec;--dim:#8a8f98;--line:rgba(255,255,255,.1);--pill:#ececec;--pillink:#07080a;--acc:#8fb4ff;--rain:#9fb8d6;
+:root{--bg:#07080a;--panel:#0f1114;--ink:#ececec;--dim:#a3a9b3;--line:rgba(255,255,255,.1);--pill:#ececec;--pillink:#07080a;--acc:#8fb4ff;--rain:#9fb8d6;
  --serif:'Instrument Serif',Georgia,serif;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="light"]{--bg:#e8ecf2;--panel:#ffffff;--ink:#0b1017;--dim:#46505e;--line:rgba(15,23,42,.2);--pill:#0b1017;--pillink:#ffffff;--acc:#1a56d6;--rain:#1d3a63}
@@ -642,6 +642,40 @@ html{-webkit-text-size-adjust:100%}
 .back .bar::after{content:"";position:absolute;top:-2px;bottom:-2px;width:2px;left:0;background:#ff5a5a;box-shadow:0 0 8px #ff5a5a;animation:scan 2.4s ease-in-out infinite alternate}
 @keyframes scan{to{left:calc(100% - 2px)}}
 @media(prefers-reduced-motion:reduce){.idc .st i,.idc .holo,.back .bar::after,.pin.out .pn{animation:none}}
+/* ===== Typography v4: colors + interactive text ===== */
+:root{--g1:#8fb4ff;--g2:#c3a6ff;--g3:#ff9ecb}
+:root[data-theme="light"]{--g1:#1a56d6;--g2:#7c3aed;--g3:#db2777}
+::selection{background:color-mix(in srgb,var(--g2) 45%,transparent);color:var(--ink)}
+.gt,.role em,.abt-body em,h3 em,.stat .n{background:linear-gradient(100deg,var(--g1),var(--g2),var(--g3),var(--g1));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:gshift 9s linear infinite;padding-right:.05em}
+@keyframes gshift{to{background-position:300% 0}}
+.eyebrow{display:flex!important;align-items:center;gap:10px;color:var(--acc)!important}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.head:hover .eyebrow::before,.abt:hover .eyebrow::before{width:48px}
+.wsp .w{display:inline-block;transition:transform .35s cubic-bezier(.3,1.6,.5,1),color .25s,text-shadow .3s,filter .3s}
+.wsp:not(.on) .w{opacity:0}
+.wsp.on .w{animation:wup .75s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*60ms)}
+.wsp.on .w.gt{animation:wup .75s cubic-bezier(.2,.8,.2,1) backwards,gshift 9s linear infinite;animation-delay:calc(var(--i)*60ms),calc(var(--i)*-1.3s)}
+@keyframes wup{from{opacity:0;transform:translateY(.55em) rotate(3deg);filter:blur(6px)}}
+.wsp .w:not(.gt):hover{color:var(--g1);transform:translateY(-4px) rotate(-1.5deg);text-shadow:0 0 26px color-mix(in srgb,var(--g1) 55%,transparent)}
+.wsp .w.gt:hover{transform:translateY(-4px) scale(1.07);filter:brightness(1.25) saturate(1.3)}
+h1{cursor:pointer}
+h1 .nw{display:inline-block;white-space:nowrap}
+h1 .hl{display:inline-block;color:color-mix(in srgb,var(--g3) calc(var(--p,0)*100%),color-mix(in srgb,var(--g1) calc(var(--c,0)*100%),var(--ink)));transform:translateY(calc(var(--p,0)*-14px)) scale(calc(1 + var(--p,0)*.14));transition:transform .28s cubic-bezier(.2,1.5,.3,1),color .25s;will-change:transform}
+.kw{font-weight:500;color:var(--g1);border-radius:4px;padding:0 .14em;margin:0 -.14em;background:linear-gradient(transparent 62%,transparent 0);transition:background .3s,color .3s;cursor:default}
+.kw[data-c="1"]{color:var(--g2)}.kw[data-c="2"]{color:var(--g3)}
+.kw:hover{color:var(--ink);background:linear-gradient(transparent 52%,color-mix(in srgb,var(--g2) 45%,transparent) 52%)}
+.soc a,footer a:not(.pill),.abt-body a{background:linear-gradient(90deg,var(--g1),var(--g3)) 0 100%/0 1px no-repeat;transition:background-size .4s cubic-bezier(.2,.8,.2,1),color .25s;padding-bottom:2px}
+.soc a:hover,footer a:not(.pill):hover,.abt-body a:hover{background-size:100% 1px;color:var(--ink)}
+.list .card:hover h3,.card:hover .in h3{background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.card:hover .in>.mono{color:var(--acc)}
+.stat:hover .n{animation-duration:2.5s}
+.stat .n{display:inline-block;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.stat:hover .n{transform:scale(1.08) rotate(-2deg)}
+.big div{background:linear-gradient(90deg,var(--ink),var(--g1),var(--g2),var(--g3),var(--ink)) 0 0/700px 100% repeat-x;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:slide 30s linear infinite,gshift2 12s linear infinite}
+@keyframes gshift2{to{background-position:700px 0}}
+.big:hover div{animation-play-state:paused}
+.lede,.role{transition:color .3s}.lede:hover{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.gt,.role em,.abt-body em,h3 em,.stat .n,.big div{animation:none}}
+
 
 #rain,[data-theme="light"] #rain{opacity:1!important}
 
@@ -1254,7 +1288,7 @@ $$('#hi,#hi2,#hi4').forEach(function(b){b.onclick=goContact});
  ui()})();
 
 // ---- advanced layer ----
-function scramble(el,text){if(reduce)return;var g='01{}<>/;$#+*',i=0;(function f(){el.textContent=text.split('').map(function(c,j){return c===' '?' ':j<i?c:g[Math.random()*g.length|0]}).join('');i+=.5;if(i<=text.length+.5)setTimeout(f,35);else el.textContent=text})()}
+function scramble(el,text){if(reduce)return;var g='01{}<>/;$#+*',i=0;(function f(){el.textContent=text.split('').map(function(c,j){return c===' '?' ':j<i?c:g[Math.random()*g.length|0]}).join('');i+=.5;if(i<=text.length+.5)setTimeout(f,35);else{el.textContent=text;if(window.splitH1)splitH1(el)}})()}
 // progress bar + dots spy
 (function(){var p=$('#prog'),d=$$('.dots a');function u(){var m=document.documentElement.scrollHeight-innerHeight;p.style.transform='scaleX('+(m>0?scrollY/m:0)+')'}addEventListener('scroll',u,{passive:true});u();
  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)d.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})})},{rootMargin:'-45% 0px -50% 0px'});d.forEach(function(a){io.observe($(a.getAttribute('href')))})})();
@@ -1615,6 +1649,44 @@ document.addEventListener('click',function(e){if(e.target.closest('.qb,.tab,.tp,
 // block pinch/gesture zoom (iOS Safari ignores user-scalable) so fixed UI never drifts
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
+</script>
+<script>
+// Typography v4: reactive name, word-by-word headings, highlighted keywords
+(function(){
+ var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,fine=matchMedia('(hover:hover)').matches;
+ function $(q,r){return(r||document).querySelector(q)}function $$(q,r){return Array.prototype.slice.call((r||document).querySelectorAll(q))}
+ // 1) hero name -> letters that lift and light up near the cursor
+ window.splitH1=function(h){var t=h.textContent,words=t.split(' '),L=[],idx=0,len=t.replace(/ /g,'').length;h.textContent='';h.setAttribute('aria-label',t);
+  words.forEach(function(w,wi){var nw=document.createElement('span');nw.className='nw';nw.setAttribute('aria-hidden','true');
+   w.split('').forEach(function(ch){var s=document.createElement('span');s.className='hl';s.style.setProperty('--c',(idx/len*.75).toFixed(2));s.textContent=ch;nw.appendChild(s);L.push(s);idx++});
+   h.appendChild(nw);if(wi<words.length-1)h.appendChild(document.createTextNode(' '))});h._L=L};
+ var h1=$('h1'),home=$('#home');
+ if(h1&&!reduce&&fine&&home){
+  home.addEventListener('pointermove',function(e){if(e.pointerType==='touch'||!h1._L)return;
+   h1._L.forEach(function(l){var r=l.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.sqrt(dx*dx+dy*dy),p=Math.max(0,1-d/130);l.style.setProperty('--p',(p*p).toFixed(2))})});
+  home.addEventListener('pointerleave',function(){(h1._L||[]).forEach(function(l){l.style.setProperty('--p',0)})});
+  h1.title='Click to scramble';
+  h1.addEventListener('click',function(){if(typeof scramble==='function')scramble(h1,'Rodney Oclares')});
+ }
+ // 2) section headings: words rise in one by one, gradient on the italic words, lift on hover
+ function wrap(node,inEm,st){Array.prototype.slice.call(node.childNodes).forEach(function(c){
+  if(c.nodeType===3){var f=document.createDocumentFragment();c.nodeValue.split(/(\s+)/).forEach(function(p){if(!p)return;if(/^\s+$/.test(p)){f.appendChild(document.createTextNode(p));return}
+    var s=document.createElement('span');s.className='w'+(inEm?' gt':'');s.style.setProperty('--i',st.i++);s.textContent=p;f.appendChild(s)});node.replaceChild(f,c)}
+  else if(c.nodeType===1&&c.tagName!=='BR')wrap(c,inEm||c.tagName==='EM',st)})}
+ var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.35}):null;
+ $$('h2').forEach(function(h){wrap(h,false,{i:0});h.classList.add('wsp');if(io)io.observe(h);else h.classList.add('on')});
+ // 3) keywords inside paragraphs get colour + a highlighter swipe on hover
+ var RE=/\b(UI\/UX|HTML5?|CSS3?|JavaScript|Java|responsive|intuitive|interactive|motion|clarity|accessib(?:le|ility)|performance)\b/gi;
+ function kws(root){var seen={},n=0,tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[],t;while(t=tw.nextNode())list.push(t);
+  list.forEach(function(t){if(!t.parentNode||t.parentNode.closest('a,button,em,.kw,h1,h2,h3,script,style'))return;
+   var txt=t.nodeValue,last=0,ch=false,f=document.createDocumentFragment();
+   txt.replace(RE,function(m,a,idx){var k=m.toLowerCase();if(seen[k])return m;seen[k]=1;f.appendChild(document.createTextNode(txt.slice(last,idx)));
+    var s=document.createElement('span');s.className='kw';s.setAttribute('data-c',n++%3);s.textContent=m;f.appendChild(s);last=idx+m.length;ch=true;return m});
+   if(ch){f.appendChild(document.createTextNode(txt.slice(last)));t.parentNode.replaceChild(f,t)}})}
+ $$('.lede,.head > p').forEach(kws);
+ var ab=$('.abt-body');
+ if(ab){var busy=false,mo=new MutationObserver(function(){if(busy)return;busy=true;mo.disconnect();kws(ab);mo.observe(ab,{childList:true,subtree:true});busy=false});kws(ab);mo.observe(ab,{childList:true,subtree:true})}
+})();
 </script>
 </body>
 </html>
